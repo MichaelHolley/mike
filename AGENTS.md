@@ -18,7 +18,7 @@ Memory lives in one SQLite file (`DATABASE_PATH`, default `./data/mike.db`) via 
 
 ## Workspace structure
 
-`agent/tools/` and `agent/lib/` are grouped by domain — `github/`, `memory/`. Add a new tool to the folder for its domain; add a new domain as a new folder in both places. The only files at the `agent/tools/` root are `disableTool()` stubs for eve's sandbox built-ins (`bash`, `read_file`, `write_file`); they must keep the built-in's name to override it, and keeping them lets the Docker image skip the sandbox.
+`agent/tools/` and `agent/lib/` are grouped by domain — `github/`, `memory/`. Add a new tool to the folder for its domain; add a new domain as a new folder in both places. The only files at the `agent/tools/` root are `disableTool()` stubs for eve's sandbox built-ins (`bash`, `edit_file`, `read_file`, `write_file`); they must keep the built-in's name to override it, and keeping them lets the Docker image skip the sandbox.
 
 ```
 agent/
