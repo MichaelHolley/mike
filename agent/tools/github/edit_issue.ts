@@ -4,6 +4,7 @@ import { getOwner } from "#lib/github/owner.js";
 import { isNotFound } from "#lib/github/errors.js";
 import { createOctokit } from "#lib/github/octokit.js";
 import { normalizeRepo } from "#lib/github/normalize-repo.js";
+import { issueTitleSchema } from "#lib/github/issue-title.js";
 
 export default defineTool({
   description:
@@ -26,11 +27,11 @@ export default defineTool({
       .int()
       .positive()
       .describe("Issue number, e.g. 17 for issue #17."),
-    title: z
-      .string()
-      .min(1)
+    title: issueTitleSchema
       .optional()
-      .describe("New issue title. Omit to keep the current title."),
+      .describe(
+        `New issue title. Omit to keep the current title. ${issueTitleSchema.description}`,
+      ),
     body: z
       .string()
       .optional()

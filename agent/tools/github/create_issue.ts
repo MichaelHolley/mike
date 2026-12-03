@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getOwner } from "#lib/github/owner.js";
 import { createOctokit } from "#lib/github/octokit.js";
 import { normalizeRepo } from "#lib/github/normalize-repo.js";
+import { issueTitleSchema } from "#lib/github/issue-title.js";
 
 export default defineTool({
   description:
@@ -17,7 +18,7 @@ export default defineTool({
           `is always '${getOwner()}' — do not prefix it. If prefixed, it ` +
           `must match '${getOwner()}' or the call is rejected.`,
       ),
-    title: z.string().min(1).describe("Issue title"),
+    title: issueTitleSchema,
     body: z
       .string()
       .optional()
