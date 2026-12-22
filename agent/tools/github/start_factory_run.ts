@@ -21,6 +21,7 @@ export default defineTool({
     repo: z
       .string()
       .min(1)
+      .max(100)
       .describe(
         `Repository to start the factory run in — name only, e.g. 'mike'. ` +
           `The owner is always '${getOwner()}'; if prefixed, it must match.`,
@@ -32,6 +33,7 @@ export default defineTool({
       .describe("Number of the issue the factory run implements, e.g. 18."),
     instructions: z
       .string()
+      .max(1000)
       .optional()
       .describe(
         "Extra instructions for the run, passed to the factory verbatim. " +
@@ -51,7 +53,20 @@ export default defineTool({
     title: z.string(),
     runUrl: z.string().nullable(),
   }),
-  approval: always(),
+  // Discord shows only this prompt, not the tool input, so it must name
+  // everything the approver is agreeing to. Its first 2000 characters are all
+  // that is posted, which the `.max()` limits on the input keep it under.
+  approval: {
+    request: always(),
+    prompt: ({ input }) =>
+      [
+        `Start a mike-factory run on ${input.repo}#${input.number}?`,
+        `Review: ${input.review ? "yes" : "no"}`,
+        input.instructions?.trim() ? `Instructions: ${input.instructions.trim()}` : null,
+      ]
+        .filter((line) => line !== null)
+        .join("\n"),
+  },
   async execute({ repo, number, instructions, review }, ctx) {
     assertFactoryCaller(ctx.session.auth.current);
 
@@ -84,6 +99,20 @@ export default defineTool({
 
     if (issue.state !== "open") {
       throw new Error(`Issue #${number} in "${owner}/${repoName}" is closed; reopen it first.`);
+    }
+
+    // The factory implements whatever the issue says, and it only checks who
+    // sends `/mike`, not who wrote the issue. Public repos let anyone file one.
+    const trusted =
+      issue.user?.login.toLowerCase() === owner.toLowerCase() ||
+      ["OWNER", "MEMBER", "COLLABORATOR"].includes(issue.author_association ?? "");
+
+    if (!trusted) {
+      throw new Error(
+        `Issue #${number} in "${owner}/${repoName}" was opened by ` +
+          `${issue.user?.login ?? "an unknown user"}, who is not the owner or a ` +
+          `collaborator, so the factory won't run on it.`,
+      );
     }
 
     await octokit.rest.issues.createComment({

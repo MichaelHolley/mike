@@ -20,7 +20,12 @@ export default defineTool({
     title: z.string(),
     deleted: z.boolean(),
   }),
-  approval: always(),
+  // Discord shows only this prompt, not the tool input. Titles have no length
+  // limit, so cut long ones to stay within the 2000 characters it posts.
+  approval: {
+    request: always(),
+    prompt: ({ input }) => `Permanently delete memory ${input.id} "${input.title.slice(0, 1000)}"?`,
+  },
   execute({ id, title }) {
     const memory = readMemory(id);
     if (!memory) return { id, title, deleted: false };

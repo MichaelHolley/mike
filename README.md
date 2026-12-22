@@ -44,7 +44,7 @@ Discord delivers ordinary messages only over its Gateway WebSocket, so a separat
 - `github-list_issues` — list issues, filterable by state, labels, and assignee.
 - `github-read_issue` — read one issue by number, including its full body.
 - `github-edit_issue` — update an existing issue's title and/or body.
-- `github-start_factory_run` — start a [mike-factory](https://github.com/MichaelHolley/mike-factory) run on an open issue by posting a `/mike` comment (optional instructions, optional `--review`). Requires human approval on every call, and only Discord users listed in `FACTORY_DISCORD_USER_IDS` may use it (unset: nobody). Set `FACTORY_URL` to have mike link the run page. The comment is posted with `GITHUB_TOKEN`, so its owner must be one of the factory's allowed senders.
+- `github-start_factory_run` — start a [mike-factory](https://github.com/MichaelHolley/mike-factory) run on an open issue by posting a `/mike` comment (optional instructions, optional `--review`). Requires human approval on every call (the prompt shows the repo, issue, instructions and review flag), refuses issues opened by anyone but the owner or a collaborator, and only Discord users listed in `FACTORY_DISCORD_USER_IDS` may use it (unset: nobody). Set `FACTORY_URL` to have mike link the run page. The comment is posted with `GITHUB_TOKEN`, so its owner must be one of the factory's allowed senders.
 
 All are locked to repos owned by `MichaelHolley` (`agent/lib/github/owner.ts`); a bare repo name or a matching `owner/repo` slug is accepted. Requires `GITHUB_TOKEN` (PAT with `repo` scope).
 
